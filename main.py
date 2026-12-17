@@ -165,10 +165,16 @@ def solve(maze):
     start = maze.find(83)  # 'S'
     exit_ = maze.find(69)  # 'E'
     walls = maze.count(35)  # '#'
-    if not walls:
-        start_row, start_col = divmod(start, width)
-        exit_row, exit_col = divmod(exit_, width)
-        return abs(start_row - exit_row) + abs(start_col - exit_col)
+    start_row, start_col = divmod(start, width)
+    exit_row, exit_col = divmod(exit_, width)
+    manhattan = abs(start_row - exit_row) + abs(start_col - exit_col)
+    if not walls or manhattan == 1:
+        return manhattan
+    if rows == 1 or cols == 1:
+        # A straight corridor: reachable exactly when no wall sits
+        # between S and E along the line.
+        lo, hi = (start, exit_) if start < exit_ else (exit_, start)
+        return -1 if maze.find(35, lo, hi) >= 0 else manhattan
     area = rows * cols
     if walls * 100 >= area * 32:
         # Dense: long paths, narrow frontiers -> per-cell bidirectional.
